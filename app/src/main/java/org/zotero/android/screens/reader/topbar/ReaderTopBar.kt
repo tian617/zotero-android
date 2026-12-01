@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
@@ -17,7 +21,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import org.zotero.android.architecture.ui.CustomLayoutSize
@@ -47,8 +56,11 @@ internal fun ReaderTopBar(
     viewModel: ReaderViewModel,
     readerSearchViewModel: ReaderSearchViewModel,
     readerSearchViewState: ReaderSearchViewState,
+    onToggleLibraryChat: () -> Unit,
 ) {
     val isTablet = CustomLayoutSize.calculateLayoutType().isTablet()
+    var showJumpDialog by remember { mutableStateOf(false) }
+    var pageInput by remember { mutableStateOf("") }
 
     TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
@@ -239,6 +251,52 @@ internal fun ReaderTopBar(
                 )
 
             }
+            TextButton(onClick = {
+                pageInput = if (viewState.pageNumber > 0) viewState.pageNumber.toString() else ""
+                showJumpDialog = true
+            }) {
+                Text(
+                    text = if (viewState.pageCount > 0) {
+                        "${viewState.pageNumber}/${viewState.pageCount}"
+                    } else {
+                        safeStringResource(Strings.reader_jump_to_page)
+                    }
+                )
+            }
+            TextButton(onClick = onToggleLibraryChat) {
+                Text(text = safeStringResource(Strings.library_chat_open))
+            }
         },
     )
+    if (showJumpDialog) {
+        AlertDialog(
+            onDismissRequest = { showJumpDialog = false },
+            title = { Text(safeStringResource(Strings.reader_jump_to_page)) },
+            text = {
+                OutlinedTextField(
+                    value = pageInput,
+                    onValueChange = { pageInput = it.filter { char -> char.isDigit() } },
+                    singleLine = true,
+                    placeholder = { Text(safeStringResource(Strings.reader_jump_to_page_hint)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val page = pageInput.toIntOrNull()
+                    if (page != null && page > 0) {
+                        viewModel.jumpToPage(page)
+                    }
+                    showJumpDialog = false
+                }) {
+                    Text(safeStringResource(Strings.reader_jump_to_page_go))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showJumpDialog = false }) {
+                    Text(safeStringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
 }

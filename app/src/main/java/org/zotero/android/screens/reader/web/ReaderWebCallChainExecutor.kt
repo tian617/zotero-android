@@ -45,7 +45,7 @@ class ReaderWebCallChainExecutor @Inject constructor(
 
     fun start(webView: WebView, file: File, onRendererGone: ((didCrash: Boolean) -> Unit)? = null) {
         try {
-            val filePath = "file://" + file.absolutePath
+            val filePath = "https://appassets.androidplatform.net/local/${file.name}"
 
             readerWebViewHandler.load(
                 webView = webView,

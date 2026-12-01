@@ -21,6 +21,7 @@ import org.zotero.android.screens.share.data.CreateResult
 import org.zotero.android.screens.share.data.UploadData
 import org.zotero.android.screens.share.sharecollectionpicker.data.ShareSubmissionData
 import org.zotero.android.sync.LibraryIdentifier
+import org.zotero.android.sync.LocalOnlyMode
 import org.zotero.android.sync.SchemaController
 import org.zotero.android.sync.SyncObject
 import org.zotero.android.sync.syncactions.AuthorizeUploadSyncAction
@@ -202,6 +203,9 @@ class ShareItemSubmitter @Inject constructor(
             file.delete()
             return CustomResult.GeneralError.CodeError(e)
         }
+        if (LocalOnlyMode.enabled) {
+            return CustomResult.GeneralSuccess(data)
+        }
         val result = submitUpdateSyncActionFactory.create(
             parameters = listOf(parameters),
             changeUuids = changeUuids,
@@ -237,6 +241,9 @@ class ShareItemSubmitter @Inject constructor(
         } catch (e: Exception) {
             file.delete()
             return CustomResult.GeneralError.CodeError(e)
+        }
+        if (LocalOnlyMode.enabled) {
+            return CustomResult.GeneralSuccess(data)
         }
 
         val result = submitUpdateSyncActionFactory.create(
@@ -325,6 +332,10 @@ class ShareItemSubmitter @Inject constructor(
                 return
             }
             val submissionData = (submissionDataResult as CustomResult.GeneralSuccess).value!!
+            if (LocalOnlyMode.enabled) {
+                onBack()
+                return
+            }
             val uploadSyncResult = authorizeUploadSyncActionFactory.create(
                 key = data.attachment.key,
                 filename = data.filename,
@@ -398,6 +409,10 @@ class ShareItemSubmitter @Inject constructor(
             val submissionDataResult = submit(data = data)
             if (submissionDataResult is CustomResult.GeneralError) {
                 processUploadToZoteroException(submissionDataResult, data)
+                return
+            }
+            if (LocalOnlyMode.enabled) {
+                onBack()
                 return
             }
             val submissionData = (submissionDataResult as CustomResult.GeneralSuccess).value!!

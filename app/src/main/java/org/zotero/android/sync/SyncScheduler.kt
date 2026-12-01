@@ -77,6 +77,9 @@ class SyncScheduler @Inject constructor(
     }
 
     fun request(type: SyncKind, libraries: Libraries) {
+        if (LocalOnlyMode.enabled) {
+            return
+        }
         coroutineScope.launch {
             syncSchedulerSemaphore.withPermit {
                 Timber.i("SyncScheduler: requested $type sync for $libraries")
@@ -87,6 +90,9 @@ class SyncScheduler @Inject constructor(
     }
 
     fun webSocketUpdate(libraryId: LibraryIdentifier) {
+        if (LocalOnlyMode.enabled) {
+            return
+        }
         Timber.i("SyncScheduler: websocket sync for $libraryId")
         coroutineScope.launch {
             syncSchedulerSemaphore.withPermit {

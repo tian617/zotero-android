@@ -54,15 +54,19 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = rootProject.file("zotero.release.keystore")
-
-            if (rootProject.file("keystore-secrets.txt").exists()) {
-                val secrets: List<String> = rootProject
-                    .file("keystore-secrets.txt")
-                    .readLines()
+            val releaseKeystore = rootProject.file("zotero.release.keystore")
+            val secretsFile = rootProject.file("keystore-secrets.txt")
+            if (releaseKeystore.exists() && secretsFile.exists()) {
+                storeFile = releaseKeystore
+                val secrets = secretsFile.readLines()
                 keyAlias = secrets[0]
                 storePassword = secrets[1]
                 keyPassword = secrets[2]
+            } else {
+                storeFile = rootProject.file("debug.keystore")
+                keyAlias = "androiddebugkey"
+                storePassword = "android"
+                keyPassword = "android"
             }
         }
     }
@@ -145,6 +149,7 @@ play {
     track.set("internal")
     defaultToAppBundles.set(true)
     resolutionStrategy.set(ResolutionStrategy.AUTO)
+    enabled.set(rootProject.file("play-account.json").exists())
 }
 
 dependencies {
@@ -178,6 +183,9 @@ dependencies {
     implementation(Libs.keyboardVisibility)
     implementation(Libs.codeScanner)
 
+    implementation("io.noties.markwon:core:4.6.2")
+    implementation("io.noties.markwon:ext-latex:4.6.2")
+    implementation("io.noties.markwon:inline-parser:4.6.2")
 }
 
 kapt {

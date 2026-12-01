@@ -82,6 +82,9 @@ open class Defaults @Inject constructor(
     private val webDavPassword = "webDavPassword"
 
     private val doNotShowAppUpdateBannerBeforeTime = "doNotShowAppUpdateBannerBeforeTime"
+    private val libraryChatBaseUrl = "libraryChatBaseUrl"
+    private val libraryChatApiKey = "libraryChatApiKey"
+    private val libraryChatModel = "libraryChatModel"
 
     private val sharedPreferences: SharedPreferences by lazy {
         context.getSharedPreferences(
@@ -592,6 +595,36 @@ open class Defaults @Inject constructor(
 
     fun setReaderToolbarPosition(position: ReaderToolbarPosition) {
         sharedPreferences.edit { putString(readerToolbarPosition, position.name) }
+    }
+
+    fun getLibraryChatBaseUrl(): String {
+        return sharedPreferences.getString(libraryChatBaseUrl, "https://api.openai.com/v1")!!
+    }
+
+    fun setLibraryChatBaseUrl(value: String) {
+        sharedPreferences.edit { putString(libraryChatBaseUrl, value.trim()) }
+    }
+
+    fun getLibraryChatApiKey(): String {
+        return sharedPreferences.getString(libraryChatApiKey, "")!!
+    }
+
+    fun setLibraryChatApiKey(value: String) {
+        sharedPreferences.edit { putString(libraryChatApiKey, value.trim()) }
+    }
+
+    fun getLibraryChatModel(): String {
+        return sharedPreferences.getString(libraryChatModel, "gpt-4o-mini")!!
+    }
+
+    fun setLibraryChatModel(value: String) {
+        sharedPreferences.edit { putString(libraryChatModel, value.trim()) }
+    }
+
+    fun isLibraryChatConfigured(): Boolean {
+        return getLibraryChatBaseUrl().isNotBlank() &&
+            getLibraryChatApiKey().isNotBlank() &&
+            getLibraryChatModel().isNotBlank()
     }
 
     fun reset() {

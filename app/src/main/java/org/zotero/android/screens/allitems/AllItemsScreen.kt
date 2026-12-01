@@ -8,11 +8,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.zotero.android.appupdate.MaybeShowAppUpdateBanner
 import org.zotero.android.architecture.ui.CustomLayoutSize
+import org.zotero.android.screens.librarychat.LibraryChatContext
+import org.zotero.android.screens.librarychat.LibraryChatSidePanel
 import org.zotero.android.screens.allitems.bottomsheet.AllItemsAddBottomSheet
 import org.zotero.android.screens.allitems.table.AllItemsTable
 import org.zotero.android.uicomponents.CustomScaffoldM3
@@ -49,6 +56,8 @@ internal fun AllItemsScreen(
     onShowHtmlOrEpub: (String, String) -> Unit,
 ) {
     AppThemeM3 {
+        var showLibraryChat by remember { mutableStateOf(false) }
+        var libraryChatContext by remember { mutableStateOf<LibraryChatContext?>(null) }
         val layoutType = CustomLayoutSize.calculateLayoutType()
         val viewState by viewModel.viewStates.observeAsState(AllItemsViewState())
         val viewEffect by viewModel.viewEffects.observeAsState()
@@ -163,6 +172,10 @@ internal fun AllItemsScreen(
                     viewState = viewState,
                     viewModel = viewModel,
                     layoutType = layoutType,
+                    onToggleLibraryChat = {
+                        libraryChatContext = viewModel.libraryChatContext()
+                        showLibraryChat = true
+                    },
                 )
             },
             bottomBar = {
@@ -235,6 +248,19 @@ internal fun AllItemsScreen(
             onClose = viewModel::onAddBottomSheetCollapse,
             showBottomSheet = viewState.shouldShowAddBottomSheet
         )
-
+        if (showLibraryChat) {
+            Dialog(
+                onDismissRequest = { showLibraryChat = false },
+                properties = DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false,
+                ),
+            ) {
+                LibraryChatSidePanel(
+                    chatContext = libraryChatContext,
+                    onClose = { showLibraryChat = false },
+                )
+            }
+        }
     }
 }

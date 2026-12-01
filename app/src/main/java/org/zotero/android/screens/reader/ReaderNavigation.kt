@@ -44,7 +44,6 @@ internal fun NavGraphBuilder.readerNavScreensForTablet(
         navigateToReaderColorPicker = navigation::toReaderColorPicker,
         navigateToReaderSettings = navigation::toReaderSettings,
         onOpenWebpage = onOpenWebpage,
-
     )
     dialogFixedDimens(
         modifier = Modifier
@@ -148,7 +147,7 @@ private fun NavGraphBuilder.readerScreen(
             navigateToReaderAnnotationMore = navigateToReaderAnnotationMore,
             navigateToReaderColorPicker = navigateToReaderColorPicker,
             navigateToReaderSettings = navigateToReaderSettings,
-            onOpenWebpage = onOpenWebpage
+            onOpenWebpage = onOpenWebpage,
         )
     }
 }

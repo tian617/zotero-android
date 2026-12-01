@@ -66,6 +66,7 @@ import org.zotero.android.sync.DateParser
 import org.zotero.android.sync.KeyGenerator
 import org.zotero.android.sync.Library
 import org.zotero.android.sync.LibraryIdentifier
+import org.zotero.android.sync.LocalOnlyMode
 import org.zotero.android.sync.SchemaController
 import org.zotero.android.sync.SyncObject
 import org.zotero.android.sync.Tag
@@ -1038,6 +1039,10 @@ internal class ShareViewModel @Inject constructor(
                 item,
                 libraryId = libraryId,
             )
+            if (LocalOnlyMode.enabled) {
+                triggerEffect(ShareViewEffect.NavigateBack)
+                return
+            }
             val result = submitUpdateSyncActionFactory.create(
                 parameters = listOf(parameters),
                 changeUuids = changeUuids,

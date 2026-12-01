@@ -24,10 +24,10 @@ import org.zotero.android.uicomponents.themem3.AppThemeM3
 internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenWebpage: (url: String) -> Unit,
-    toAccountScreen: () -> Unit,
     toDebugScreen: () -> Unit,
     toCiteScreen: () -> Unit,
     toQuickCopyScreen: () -> Unit,
+    toLibraryChatSettings: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     AppThemeM3 {
@@ -61,8 +61,12 @@ internal fun SettingsScreen(
             ) {
                 Spacer(modifier = Modifier.height(4.dp))
                 NewSettingsItem(
-                    title = stringResource(id = Strings.settings_sync_account),
-                    onItemTapped = toAccountScreen,
+                    title = stringResource(id = Strings.settings_local_only_library),
+                    onItemTapped = {},
+                )
+                NewSettingsItem(
+                    title = stringResource(id = Strings.settings_library_chat),
+                    onItemTapped = toLibraryChatSettings,
                 )
 
                 NewSettingsDivider()

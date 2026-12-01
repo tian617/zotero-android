@@ -40,9 +40,6 @@ internal fun ReaderBox(
     scrubberViewModel: ReaderScrubberViewModel,
     isOverlayMode: Boolean,
 ) {
-    var shouldShowSnapTargetAreas: Boolean by remember { mutableStateOf(false) }
-    var containerSize by remember { mutableStateOf(IntSize.Zero) }
-
     Column(
         Modifier
             .fillMaxSize()
@@ -51,7 +48,6 @@ internal fun ReaderBox(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .onSizeChanged { layoutSize -> containerSize = layoutSize }
         ) {
             // The pinned toolbar replaces the top bar, so the document starts below it.
             val documentTopPadding = if (viewState.isToolbarPinned()) {
@@ -67,21 +63,6 @@ internal fun ReaderBox(
                 key(viewState.webViewGeneration) {
                     ReaderWebView(viewModel = viewModel)
                 }
-            }
-            if (viewState.showCreationToolbar && containerSize != IntSize.Zero) {
-                ReaderAnnotationCreationToolbar(
-                    viewState = viewState,
-                    viewModel = viewModel,
-                    isOverlayMode = isOverlayMode,
-                    position = viewState.toolbarPosition,
-                    onPositionChange = viewModel::onToolbarPositionChange,
-                    containerSize = containerSize,
-                    onSnapTargetAreasVisibilityChange = {
-                        shouldShowSnapTargetAreas = it
-                        viewModel.onToolbarDragChange(it)
-                    },
-                    shouldShowSnapTargetAreas = shouldShowSnapTargetAreas
-                )
             }
             if (viewState.fileType == ReaderFileType.PDF) {
                 val isScrubberVisible = viewState.isScrubberVisible()
@@ -139,10 +120,16 @@ internal fun ReaderBox(
                 }
             }
         }
+        if (viewState.showCreationToolbar) {
+            ReaderAnnotationCreationToolbar(
+                viewState = viewState,
+                viewModel = viewModel,
+            )
+        }
     }
 }
 
-private val ScrubberBottomClearance = 80.dp
+private val ScrubberBottomClearance = 16.dp
 
 @Composable
 private fun ReaderPageHistoryBackArrow(

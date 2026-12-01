@@ -17,6 +17,7 @@ import org.zotero.android.screens.collections.data.CollectionsArgs
 import org.zotero.android.screens.creatoredit.data.CreatorEditArgs
 import org.zotero.android.screens.filter.data.FilterArgs
 import org.zotero.android.screens.itemdetails.data.ItemDetailsArgs
+import org.zotero.android.screens.librarychat.LibraryChatContext
 import org.zotero.android.screens.mediaviewer.image.ImageViewerArgs
 import org.zotero.android.screens.mediaviewer.video.VideoPlayerArgs
 import org.zotero.android.screens.reader.annotation.data.ReaderAnnotationArgs
@@ -64,4 +65,5 @@ object ScreenArguments {
     lateinit var readerAnnotationArgs: ReaderAnnotationArgs
 
     var allItemsCollectionsLibsNavDirectionLeftToRight = true
+    var libraryChatContext: LibraryChatContext? = null
 }

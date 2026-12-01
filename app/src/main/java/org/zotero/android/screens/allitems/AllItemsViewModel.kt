@@ -98,7 +98,9 @@ import org.zotero.android.sync.CollectionIdentifier.CustomType
 import org.zotero.android.sync.KeyGenerator
 import org.zotero.android.sync.Libraries
 import org.zotero.android.sync.Library
+import org.zotero.android.screens.librarychat.LibraryChatContext
 import org.zotero.android.sync.LibraryIdentifier
+import org.zotero.android.sync.LocalOnlyMode
 import org.zotero.android.sync.Note
 import org.zotero.android.sync.SchemaController
 import org.zotero.android.sync.SyncKind
@@ -931,6 +933,14 @@ internal class AllItemsViewModel @Inject constructor(
         }
     }
 
+    fun libraryChatContext(): LibraryChatContext {
+        return LibraryChatContext(
+            itemKey = null,
+            libraryId = library.identifier,
+            pageLabel = null,
+        )
+    }
+
     fun navigateToCollections() {
         viewModelScope.launch {
             val collectionsArgs = CollectionsArgs(libraryId = fileStore.getSelectedLibraryAsync(), fileStore.getSelectedCollectionIdAsync())
@@ -960,7 +970,7 @@ internal class AllItemsViewModel @Inject constructor(
     }
 
     fun startSync() {
-        if (viewState.isRefreshing) {
+        if (LocalOnlyMode.enabled || viewState.isRefreshing) {
             return
         }
         updateState {

@@ -10,6 +10,7 @@ internal fun AllItemsTopBar(
     viewModel: AllItemsViewModel,
     layoutType: CustomLayoutSize.LayoutType,
     scrollBehavior: TopAppBarScrollBehavior,
+    onToggleLibraryChat: () -> Unit,
 ) {
     if (viewState.isEditing) {
         AllItemsEditingTopBar(
@@ -22,9 +23,9 @@ internal fun AllItemsTopBar(
         )
     } else {
         if (layoutType.isTablet()) {
-            AllItemsTabletSearchBar(viewState, viewModel)
+            AllItemsTabletSearchBar(viewState, viewModel, onToggleLibraryChat)
         } else {
-            AllItemsPhoneAppSearchBar(viewState, viewModel, scrollBehavior)
+            AllItemsPhoneAppSearchBar(viewState, viewModel, scrollBehavior, onToggleLibraryChat)
         }
     }
 

@@ -37,6 +37,13 @@ class SessionController @Inject constructor(
                 sessionId = sessionId
             )
             )
+        } else if (LocalOnlyMode.enabled) {
+            register(
+                userId = LocalOnlyMode.userId,
+                username = LocalOnlyMode.username,
+                displayName = LocalOnlyMode.displayName,
+                apiToken = LocalOnlyMode.apiToken,
+            )
         } else {
             this.sessionDataEventStream.emit(null)
         }

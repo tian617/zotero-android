@@ -15,6 +15,7 @@ import org.zotero.android.screens.settings.cite.SettingsCiteScreen
 import org.zotero.android.screens.settings.citesearch.SettingsCiteSearchScreen
 import org.zotero.android.screens.settings.csllocalepicker.SettingsCslLocalePickerScreen
 import org.zotero.android.screens.settings.debug.SettingsDebugLogScreen
+import org.zotero.android.screens.settings.librarychat.SettingsLibraryChatScreen
 import org.zotero.android.screens.settings.debug.SettingsDebugScreen
 import org.zotero.android.screens.settings.quickcopy.SettingsQuickCopyScreen
 import org.zotero.android.screens.settings.stylepicker.SettingsStylePickerScreen
@@ -45,10 +46,10 @@ internal fun NavGraphBuilder.settingsNavScreens(
     settingsScreen(
         onBack = navigation::onBack,
         onOpenWebpage = onOpenWebpage,
-        toAccountScreen = navigation::toAccountScreen,
         toDebugScreen = navigation::toDebugScreen,
         toCiteScreen = navigation::toCiteScreen,
         toQuickCopyScreen = navigation::toQuickCopyScreen,
+        toLibraryChatSettings = navigation::toLibraryChatSettings,
     )
     accountScreen(
         onBack = navigation::onBack,
@@ -75,16 +76,17 @@ internal fun NavGraphBuilder.settingsNavScreens(
         onBack = navigation::onBack,
     )
     debugLogScreen(onBack = navigation::onBack)
+    libraryChatSettingsScreen(onBack = navigation::onBack)
     singlePickerScreen(onBack = navigation::onBack)
     cslLocalePickerScreen(onBack = navigation::onBack)
 }
 
 fun NavGraphBuilder.settingsScreen(
     onOpenWebpage: (url: String) -> Unit,
-    toAccountScreen: () -> Unit,
     toDebugScreen: () -> Unit,
     toCiteScreen: () -> Unit,
     toQuickCopyScreen: () -> Unit,
+    toLibraryChatSettings: () -> Unit,
     onBack: () -> Unit,
 ) {
     composable(
@@ -92,11 +94,11 @@ fun NavGraphBuilder.settingsScreen(
     ) {
         SettingsScreen(
             onBack = onBack,
-            toAccountScreen = toAccountScreen,
             onOpenWebpage = onOpenWebpage,
             toDebugScreen = toDebugScreen,
             toCiteScreen = toCiteScreen,
             toQuickCopyScreen = toQuickCopyScreen,
+            toLibraryChatSettings = toLibraryChatSettings,
         )
     }
 }
@@ -230,6 +232,7 @@ private object SettingsDestinations {
     const val CITE_SEARCH = "citeSearch"
     const val QUICK_COPY = "quickCopy"
     const val STYLE_PICKER = "stylePicker"
+    const val LIBRARY_CHAT = "libraryChatSettings"
 }
 
 fun ZoteroNavigation.toSettingsScreen() {
@@ -258,6 +261,18 @@ fun ZoteroNavigation.toStylePicker() {
 
 fun ZoteroNavigation.toQuickCopyScreen() {
     navController.navigate(SettingsDestinations.QUICK_COPY)
+}
+
+fun ZoteroNavigation.toLibraryChatSettings() {
+    navController.navigate(SettingsDestinations.LIBRARY_CHAT)
+}
+
+private fun NavGraphBuilder.libraryChatSettingsScreen(
+    onBack: () -> Unit,
+) {
+    composable(route = SettingsDestinations.LIBRARY_CHAT) {
+        SettingsLibraryChatScreen(onBack = onBack)
+    }
 }
 
 fun ZoteroNavigation.toDebugLogScreen() {

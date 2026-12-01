@@ -112,7 +112,7 @@ fun NavGraphBuilder.allItemsScreen(
             navigateToScanBarcode = navigateToScanBarcode,
             navigateToRetrieveMetadata = navigateToRetrieveMetadata,
             navigateToSingleCitation = navigateToSingleCitation,
-            navigateToCitationBibliographyExport = navigateToCitationBibliographyExport
+            navigateToCitationBibliographyExport = navigateToCitationBibliographyExport,
         )
     }
 }

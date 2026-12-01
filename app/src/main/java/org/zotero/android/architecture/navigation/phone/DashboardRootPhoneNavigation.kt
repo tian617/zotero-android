@@ -44,6 +44,7 @@ import org.zotero.android.screens.creatoredit.creatorEditNavScreens
 import org.zotero.android.screens.creatoredit.toCreatorEdit
 import org.zotero.android.screens.dashboard.DashboardViewEffect
 import org.zotero.android.screens.filter.FilterScreenPhone
+import org.zotero.android.screens.librarychat.libraryChatScreen
 import org.zotero.android.screens.reader.readerNavScreensForPhone
 import org.zotero.android.screens.reader.toReaderScreen
 import org.zotero.android.screens.retrievemetadata.RetrieveMetadataScreen
@@ -279,6 +280,7 @@ internal fun DashboardRootPhoneNavigation(
             navigateToTagPicker = navigation::toTagPicker,
             onOpenWebpage = onOpenWebpage,
         )
+        libraryChatScreen(onBack = navigation::onBack)
     }
 }
 

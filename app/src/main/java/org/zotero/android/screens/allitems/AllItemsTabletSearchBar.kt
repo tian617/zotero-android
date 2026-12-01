@@ -1,10 +1,15 @@
 package org.zotero.android.screens.allitems
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,10 +25,19 @@ import org.zotero.android.uicomponents.textinput.SearchViewM3
 @Composable
 internal fun AllItemsTabletSearchBar(
     viewState: AllItemsViewState,
-    viewModel: AllItemsViewModel
+    viewModel: AllItemsViewModel,
+    onToggleLibraryChat: () -> Unit,
 ) {
     Column(modifier = Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
         Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onToggleLibraryChat) {
+                Text(text = safeStringResource(Strings.library_chat_open))
+            }
+        }
         SearchViewM3Wrapper(
             text = viewState.searchTerm ?: "",
             onValueChanged = { viewModel.onSearch(it) },

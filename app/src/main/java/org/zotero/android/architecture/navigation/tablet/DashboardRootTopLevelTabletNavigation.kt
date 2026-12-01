@@ -23,6 +23,7 @@ import org.zotero.android.architecture.navigation.zoterWebViewScreen
 import org.zotero.android.pdf.pdfReaderScreenAndNavigationForTablet
 import org.zotero.android.pdf.toPdfScreen
 import org.zotero.android.screens.dashboard.DashboardViewEffect
+import org.zotero.android.screens.librarychat.libraryChatScreen
 import org.zotero.android.screens.reader.readerNavScreensForTablet
 import org.zotero.android.screens.reader.toReaderScreen
 import org.zotero.android.screens.retrievemetadata.RetrieveMetadataScreen
@@ -101,6 +102,7 @@ internal fun DashboardRootTopLevelTabletNavigation(
             onOpenWebpage = onOpenWebpage,
             navigateToTagPicker = navigation::toTagPickerScreen,
         )
+        libraryChatScreen(onBack = navigation::onBack)
     }
 }
 

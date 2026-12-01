@@ -30,7 +30,6 @@ internal class ReaderScrubberViewModel @Inject constructor(
     private val thumbnailPreviewManager: ReaderThumbnailPreviewManager,
 ) : BaseViewModel2<ReaderScrubberViewState, ReaderScrubberViewEffect>(ReaderScrubberViewState()) {
 
-    private var lastRequestedLandmarks: List<Int> = emptyList()
     private var pendingNavigationPage: Int? = null
     private var lastNavigationAtMs = 0L
     private var navigationJob: Job? = null
@@ -53,14 +52,6 @@ internal class ReaderScrubberViewModel @Inject constructor(
 
     private var ignoreChangeByReaderUntil: Long = 0L
 
-    fun onLandmarksComputed(indices: List<Int>) {
-        if (indices == lastRequestedLandmarks) {
-            return
-        }
-        lastRequestedLandmarks = indices
-        thumbnailPreviewManager.requestExactThumbnails(indices)
-    }
-
     fun onScrubStart() {
         updateState { copy(isScrubbing = true) }
         EventBus.getDefault().post(ReaderHistoryTrackingEvent(suspend = true))
@@ -72,7 +63,6 @@ internal class ReaderScrubberViewModel @Inject constructor(
             updateState { copy(selectedPage = page) }
             scheduleNavigation(page)
         }
-        thumbnailPreviewManager.requestThumbnail(page)
     }
 
     private fun scheduleNavigation(page: Int) {
@@ -120,7 +110,6 @@ internal class ReaderScrubberViewModel @Inject constructor(
         updateState {
             copy(selectedPage = page)
         }
-        thumbnailPreviewManager.requestThumbnail(page)
     }
 }
 

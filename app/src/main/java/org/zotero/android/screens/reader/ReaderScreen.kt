@@ -19,6 +19,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +30,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -35,6 +40,8 @@ import androidx.lifecycle.Lifecycle
 import org.zotero.android.R
 import org.zotero.android.architecture.ui.CustomLayoutSize
 import org.zotero.android.architecture.ui.ObserveLifecycleEvent
+import org.zotero.android.screens.librarychat.LibraryChatContext
+import org.zotero.android.screens.librarychat.LibraryChatSidePanel
 import org.zotero.android.screens.reader.annotation.ReaderAnnotationNavigationView
 import org.zotero.android.screens.reader.annotationmore.ReaderAnnotationMoreNavigationView
 import org.zotero.android.screens.reader.colorpicker.ReaderColorPickerView
@@ -68,6 +75,8 @@ internal fun ReaderScreen(
 ) {
     viewModel.initFileType()
     viewModel.setOsTheme(isDark = isSystemInDarkTheme())
+    var showLibraryChat by remember { mutableStateOf(false) }
+    var libraryChatContext by remember { mutableStateOf<LibraryChatContext?>(null) }
     val viewState by viewModel.viewStates.observeAsState(ReaderViewState())
     val viewEffect by viewModel.viewEffects.observeAsState()
 
@@ -213,6 +222,10 @@ internal fun ReaderScreen(
                                 onShowHidePdfSearch = viewModel::togglePdfSearch,
                                 viewModel = viewModel,
                                 viewState = viewState,
+                                onToggleLibraryChat = {
+                                    libraryChatContext = viewModel.libraryChatContext()
+                                    showLibraryChat = true
+                                },
                                 readerSearchViewState = readerSearchViewState,
                                 readerSearchViewModel = readerSearchViewModel,
                             )
@@ -294,6 +307,20 @@ internal fun ReaderScreen(
                     modifier = Modifier.size(48.dp).align(Alignment.Center),
                     color = CustomTheme.colors.secondaryContent,
                     strokeWidth = 2.dp,
+                )
+            }
+        }
+        if (showLibraryChat) {
+            Dialog(
+                onDismissRequest = { showLibraryChat = false },
+                properties = DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false,
+                ),
+            ) {
+                LibraryChatSidePanel(
+                    chatContext = libraryChatContext,
+                    onClose = { showLibraryChat = false },
                 )
             }
         }

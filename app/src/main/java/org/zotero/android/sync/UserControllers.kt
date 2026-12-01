@@ -78,6 +78,10 @@ class UserControllers @Inject constructor(
     }
 
     fun enableSync(apiKey: String) {
+        if (LocalOnlyMode.enabled) {
+            Timber.i("UserControllers: local-only mode, sync stays off")
+            return
+        }
         Timber.i("UserControllers: performFullSyncGuard: ${defaults.performFullSyncGuard()}; currentPerformFullSyncGuard: ${defaults.currentPerformFullSyncGuard}")
         if (defaults.performFullSyncGuard() < defaults.currentPerformFullSyncGuard) {
             defaults.setDidPerformFullSyncFix(false)

@@ -68,6 +68,7 @@
     <string name="pdf_reader_sidebar">Sidebar</string>
     <string name="pdf_reader_plain_reader">Plain Reader</string>
     <string name="pdf_reader_toolbar">Toolbar</string>
+    <string name="reader_hide_tools">隐藏工具</string>
 
     <string name="items_generating_cit">Generating Citation</string>
     <string name="translate">Translate</string>
@@ -97,6 +98,21 @@
     <string name="pdf_settings_scroll_mode_wrapped">Wrapped</string>
 
     <string name="login_open_in_browser">Open in Browser</string>
+    <string name="settings_local_only_library">本地文库（不登录、不同步）</string>
+    <string name="settings_library_chat">文库聊天</string>
+    <string name="library_chat_base_url">接口地址</string>
+    <string name="library_chat_api_key">API Key</string>
+    <string name="library_chat_model">模型名</string>
+    <string name="library_chat_settings_hint">使用 OpenAI 兼容接口，例如地址以 /v1 结尾。密钥只保存在这台设备上。</string>
+    <string name="library_chat_missing_settings">还没有配置接口。请到设置里的「文库聊天」填写地址、密钥和模型名。</string>
+    <string name="library_chat_placeholder">问问本机文库里的文献</string>
+    <string name="library_chat_send">发送</string>
+    <string name="library_chat_open">文库聊天</string>
+    <string name="library_chat_test">测试连接</string>
+    <string name="library_chat_testing">正在测试…</string>
+    <string name="reader_jump_to_page">跳转页码</string>
+    <string name="reader_jump_to_page_hint">输入页码</string>
+    <string name="reader_jump_to_page_go">跳转</string>
 
     <string name="pdf_settings_line_height_title">Line height</string>
     <string name="pdf_settings_word_spacing_title">Word spacing</string>

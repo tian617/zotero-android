@@ -64,6 +64,7 @@ import org.zotero.android.database.requests.StorePageForItemDbRequest
 import org.zotero.android.database.requests.key
 import org.zotero.android.documentworker.DocumentWorkerController
 import org.zotero.android.files.FileStore
+import org.zotero.android.loaders.reader.ReaderLoader
 import org.zotero.android.helpers.FileHelper
 import org.zotero.android.helpers.formatter.iso8601DateFormatV3
 import org.zotero.android.helpers.formatter.iso8601WithFractionalSeconds
@@ -147,6 +148,7 @@ class ReaderViewModel @Inject constructor(
     private val navigationParamsMarshaller: NavigationParamsMarshaller,
     private val sessionDataEventStream: SessionDataEventStream,
     private val fileStore: FileStore,
+    private val readerLoader: ReaderLoader,
     private val dbWrapperMain: DbWrapperMain,
     private val editItemFieldsDbRequestFactory: EditItemFieldsDbRequest.Factory,
     private val createHtmlEpubAnnotationsDbRequestFactory: CreateHtmlEpubAnnotationsDbRequest.Factory,
@@ -527,6 +529,9 @@ class ReaderViewModel @Inject constructor(
 
     private fun copyReaderFiles() {
         val readerUrl = fileStore.readerDirectory()
+        if (!File(readerUrl, "view.html").exists()) {
+            readerLoader.updateReaderIfNeeded()
+        }
         readerUrl.copyRecursively(target = readerDirectory, overwrite = true)
         originalFile.copyRecursively(target = documentFile, overwrite = true)
     }
@@ -1818,6 +1823,15 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
+    fun libraryChatContext(): org.zotero.android.screens.librarychat.LibraryChatContext {
+        val itemKey = parentKey?.takeIf { it.isNotBlank() } ?: key.takeIf { it.isNotBlank() }
+        return org.zotero.android.screens.librarychat.LibraryChatContext(
+            itemKey = itemKey,
+            libraryId = library.identifier,
+            pageLabel = viewState.pageProgress,
+        )
+    }
+
     fun setViewState(params: JsonObject) {
         val state = params["state"]?.asJsonObject
         if (state == null) {
@@ -1899,8 +1913,25 @@ class ReaderViewModel @Inject constructor(
             null
         }
 
-        if (viewState.pageProgress != pageProgress) {
-            updateState { copy(pageProgress = pageProgress) }
+        if (viewState.pageProgress != pageProgress ||
+            viewState.pageNumber != (pageIndex?.plus(1) ?: 0) ||
+            viewState.pageCount != (pagesCount ?: 0)
+        ) {
+            updateState {
+                copy(
+                    pageProgress = pageProgress,
+                    pageNumber = pageIndex?.plus(1) ?: 0,
+                    pageCount = pagesCount ?: 0,
+                )
+            }
+        }
+    }
+
+    fun jumpToPage(pageNumber: Int) {
+        val count = viewState.pageCount
+        val target = if (count > 0) pageNumber.coerceIn(1, count) else pageNumber.coerceAtLeast(1)
+        viewModelScope.launch {
+            scrollReaderIfNeeded(mapOf("pageNumber" to target.toString()), false) {}
         }
     }
 
@@ -2942,6 +2973,8 @@ data class ReaderViewState(
     val toolColors: Map<ReaderAnnotationTool, String> = emptyMap(),
     val focusDocumentLocationAnnotationKey: String? = null,
     val pageProgress: String? = null,
+    val pageNumber: Int = 0,
+    val pageCount: Int = 0,
     val canNavigateBack: Boolean = false,
     val canNavigateForward: Boolean = false,
     val fileType: ReaderFileType = ReaderFileType.EPUB,

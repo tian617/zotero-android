@@ -7,6 +7,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider
@@ -33,6 +34,7 @@ internal fun AllItemsPhoneAppSearchBar(
     viewState: AllItemsViewState,
     viewModel: AllItemsViewModel,
     scrollBehavior: TopAppBarScrollBehavior,
+    onToggleLibraryChat: () -> Unit,
 ) {
     var isInSearchMode by remember { mutableStateOf(false) }
 
@@ -65,6 +67,9 @@ internal fun AllItemsPhoneAppSearchBar(
                         }
                     },
                     actions = {
+                        TextButton(onClick = onToggleLibraryChat) {
+                            Text(text = safeStringResource(Strings.library_chat_open))
+                        }
                         TooltipBox(
                             positionProvider = rememberTooltipPositionProvider(
                                 TooltipAnchorPosition.Below,
