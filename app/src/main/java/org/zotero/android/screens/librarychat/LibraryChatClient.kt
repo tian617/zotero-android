@@ -33,7 +33,7 @@ class LibraryChatClient @Inject constructor(
         val messages = JsonArray()
         messages.add(textMessage("system", systemPrompt(context)))
         history.forEach { turn ->
-            messages.add(textMessage(turn.role, turn.content))
+            messages.add(chatMessage(turn))
         }
         repeat(MAX_TOOL_ROUNDS) {
             val assistant = post(baseUrl, apiKey, model, messages)
@@ -198,12 +198,35 @@ class LibraryChatClient @Inject constructor(
         val reading = if (context?.itemKey.isNullOrBlank()) {
             "用户正在浏览文献列表。"
         } else {
-            "用户正在阅读条目 key=${context?.itemKey}，位置：${context?.pageLabel ?: "未知"}。"
+            "用户正在阅读条目 key=${context?.itemKey}，位置：${context?.pageLabel ?: "未知"}。问题默认针对当前这一页。"
         }
         return "你是本机 Zotero 文库助手。可以搜索、阅读、修改这台设备上的文献、笔记、批注、标签和分类。" +
+            "用户从阅读器提问时，默认只讨论当前页。消息里如果带了该页文字或截图，就根据这些内容回答，不要编造页面上没有的内容。" +
             "不要编造库里没有的条目。写操作完成后说明新的 key。" +
             "新建高亮如果没有文字坐标，只出现在侧边栏，不会自动标到 PDF 的某个词上。回答用简体中文。" +
             "公式用 LaTeX：行内写成 \\( ... \\)，单独成段写成 \\[ ... \\]。$reading"
+    }
+
+    private fun chatMessage(turn: LibraryChatTurn): JsonObject {
+        val image = turn.imageDataUrl
+        if (image.isNullOrBlank()) {
+            return textMessage(turn.role, turn.modelContent)
+        }
+        val parts = JsonArray()
+        parts.add(JsonObject().apply {
+            addProperty("type", "text")
+            addProperty("text", turn.modelContent)
+        })
+        parts.add(JsonObject().apply {
+            addProperty("type", "image_url")
+            add("image_url", JsonObject().apply {
+                addProperty("url", image)
+            })
+        })
+        return JsonObject().apply {
+            addProperty("role", turn.role)
+            add("content", parts)
+        }
     }
 
     private fun textMessage(role: String, content: String): JsonObject {

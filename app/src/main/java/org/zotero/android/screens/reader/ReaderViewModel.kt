@@ -1823,12 +1823,31 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
+    suspend fun currentPageForChat(): org.zotero.android.screens.librarychat.LibraryChatPageContent? {
+        val captured = try {
+            readerWebCallChainExecutor.captureCurrentPage()
+        } catch (error: Exception) {
+            Timber.w(error, "ReaderViewModel: current page capture failed")
+            null
+        }
+        if (captured != null) {
+            return captured
+        }
+        val pageNumber = viewState.pageNumber
+        return if (pageNumber > 0) {
+            org.zotero.android.screens.librarychat.LibraryChatPageContent(pageNumber = pageNumber)
+        } else {
+            null
+        }
+    }
+
     fun libraryChatContext(): org.zotero.android.screens.librarychat.LibraryChatContext {
         val itemKey = parentKey?.takeIf { it.isNotBlank() } ?: key.takeIf { it.isNotBlank() }
         return org.zotero.android.screens.librarychat.LibraryChatContext(
             itemKey = itemKey,
             libraryId = library.identifier,
             pageLabel = viewState.pageProgress,
+            documentKey = key.takeIf { it.isNotBlank() },
         )
     }
 

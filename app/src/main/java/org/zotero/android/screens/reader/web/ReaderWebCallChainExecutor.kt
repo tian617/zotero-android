@@ -8,11 +8,13 @@ import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.zotero.android.architecture.Defaults
 import org.zotero.android.architecture.Result
 import org.zotero.android.architecture.coroutines.Dispatchers
+import org.zotero.android.screens.librarychat.LibraryChatPageContent
 import org.zotero.android.screens.reader.data.ReaderDocumentData
 import org.zotero.android.screens.reader.data.ReaderPage
 import org.zotero.android.screens.reader.data.ReaderWebData
@@ -338,6 +340,81 @@ class ReaderWebCallChainExecutor @Inject constructor(
             readerWebViewHandler.evaluateJavascript("select({ key: '$key', centerInDocument: $centerInDocument });") {
                 cont.resume(Unit)
             }
+        }
+    }
+
+    suspend fun captureCurrentPage(): LibraryChatPageContent? {
+        suspendCancellableCoroutine { continuation ->
+            readerWebViewHandler.evaluateJavascript(CURRENT_PAGE_JAVASCRIPT) {
+                if (continuation.isActive) {
+                    continuation.resume(Unit)
+                }
+            }
+        }
+        repeat(40) {
+            delay(200)
+            val raw = suspendCancellableCoroutine { continuation ->
+                readerWebViewHandler.evaluateJavascript("window.__zoteroPageCapture || ''") { value ->
+                    if (continuation.isActive) {
+                        continuation.resume(value)
+                    }
+                }
+            }
+            val payload = unwrapJavascriptString(raw)
+            if (payload.isBlank()) {
+                return@repeat
+            }
+            return parseCapturedPage(payload)
+        }
+        return null
+    }
+
+    private fun unwrapJavascriptString(raw: String?): String {
+        if (raw.isNullOrBlank() || raw == "null") {
+            return ""
+        }
+        return try {
+            val parsed = com.google.gson.JsonParser.parseString(raw)
+            if (parsed.isJsonPrimitive && parsed.asJsonPrimitive.isString) parsed.asString else raw
+        } catch (error: Exception) {
+            raw
+        }
+    }
+
+    private fun parseCapturedPage(raw: String?): LibraryChatPageContent? {
+        if (raw.isNullOrBlank() || raw == "null") {
+            return null
+        }
+        val payload = try {
+            val parsed = com.google.gson.JsonParser.parseString(raw)
+            if (parsed.isJsonPrimitive && parsed.asJsonPrimitive.isString) {
+                com.google.gson.JsonParser.parseString(parsed.asString)
+            } else {
+                parsed
+            }
+        } catch (error: Exception) {
+            Timber.w(error, "ReaderWebCallChainExecutor: cannot parse current page")
+            return null
+        }
+        if (!payload.isJsonObject) {
+            return null
+        }
+        val json = payload.asJsonObject
+        if (json.has("error")) {
+            Timber.w("ReaderWebCallChainExecutor: current page capture failed: ${json.get("error")}")
+            return null
+        }
+        val pageNumber = json.get("pageNumber")?.takeIf { it.isJsonPrimitive }?.asInt ?: return null
+        return when (json.get("kind")?.asString) {
+            "text" -> LibraryChatPageContent(
+                pageNumber = pageNumber,
+                text = json.get("text")?.asString,
+            )
+            "image" -> LibraryChatPageContent(
+                pageNumber = pageNumber,
+                imageDataUrl = json.get("image")?.asString,
+            )
+            else -> null
         }
     }
 
@@ -738,3 +815,65 @@ class ReaderWebCallChainExecutor @Inject constructor(
     }
 
 }
+
+private const val CURRENT_PAGE_JAVASCRIPT = """
+(function() {
+  function readerApp() {
+    if (window.PDFViewerApplication && window.PDFViewerApplication.pdfDocument) {
+      return window.PDFViewerApplication;
+    }
+    var view = window._view;
+    if (view && view._iframeWindow && view._iframeWindow.PDFViewerApplication &&
+        view._iframeWindow.PDFViewerApplication.pdfDocument) {
+      return view._iframeWindow.PDFViewerApplication;
+    }
+    return null;
+  }
+  var application = readerApp();
+  window.__zoteroPageCapture = '';
+  if (!application) {
+    window.__zoteroPageCapture = JSON.stringify({ error: 'no-pdf' });
+    return 'started';
+  }
+  var pageNumber = application.pdfViewer.currentPageNumber || 1;
+  application.pdfDocument.getPage(pageNumber).then(function(page) {
+    return page.getTextContent().then(function(textContent) {
+      var lines = [];
+      var line = '';
+      textContent.items.forEach(function(item) {
+        if (!item || !item.str) return;
+        line += item.str;
+        if (item.hasEOL) {
+          lines.push(line);
+          line = '';
+        }
+      });
+      if (line) lines.push(line);
+      var text = lines.join('\n').replace(/[ \t]+\n/g, '\n').trim();
+      if (text.replace(/\s+/g, '').length >= 30) {
+        window.__zoteroPageCapture = JSON.stringify({ kind: 'text', pageNumber: pageNumber, text: text.slice(0, 12000) });
+        return;
+      }
+      var base = page.getViewport({ scale: 1 });
+      var scale = Math.min(1.5, 1100 / Math.max(base.width, 1));
+      var viewport = page.getViewport({ scale: scale });
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(viewport.width));
+      canvas.height = Math.max(1, Math.floor(viewport.height));
+      var context = canvas.getContext('2d', { alpha: false });
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      return page.render({ canvasContext: context, viewport: viewport }).promise.then(function() {
+        window.__zoteroPageCapture = JSON.stringify({
+          kind: 'image',
+          pageNumber: pageNumber,
+          image: canvas.toDataURL('image/jpeg', 0.62)
+        });
+      });
+    });
+  }).catch(function(error) {
+    window.__zoteroPageCapture = JSON.stringify({ error: String(error && error.message || error) });
+  });
+  return 'started';
+})()
+"""

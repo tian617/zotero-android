@@ -321,6 +321,7 @@ internal fun ReaderScreen(
                 LibraryChatSidePanel(
                     chatContext = libraryChatContext,
                     onClose = { showLibraryChat = false },
+                    loadCurrentPage = viewModel::currentPageForChat,
                 )
             }
         }

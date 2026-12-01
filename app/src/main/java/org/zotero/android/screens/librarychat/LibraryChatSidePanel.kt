@@ -25,6 +25,7 @@ import androidx.core.view.WindowCompat
 internal fun LibraryChatSidePanel(
     chatContext: LibraryChatContext?,
     onClose: () -> Unit,
+    loadCurrentPage: (suspend () -> LibraryChatPageContent?)? = null,
 ) {
     val view = LocalView.current
     SideEffect {
@@ -64,6 +65,7 @@ internal fun LibraryChatSidePanel(
                 onBack = onClose,
                 chatContext = chatContext,
                 showHeader = false,
+                loadCurrentPage = loadCurrentPage,
             )
         }
     }
